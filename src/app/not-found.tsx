@@ -13,7 +13,7 @@ export default function NotFound() {
       </nav>
       <div className="flex flex-1 flex-col justify-center py-10">
         <Sticker name="glasses" size={64} />
-        <h1 className="mt-3 font-display tracking-[-0.015em] text-[36px] leading-[1.05]">This party&apos;s over.</h1>
+        <h1 className="mt-3 font-display text-[46px] leading-[1.02]">This party&apos;s over.</h1>
         <p className="mt-3 text-[17px] text-muted">The link is old or the host took the list down. Check the invite for a new one.</p>
         <Link href="/" className={`${ui.pill} mt-8 w-full`}>
           Host your own

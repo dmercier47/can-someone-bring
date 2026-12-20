@@ -29,7 +29,7 @@ export default async function Dashboard() {
 
       {sheets.length === 0 ? (
         <div className="mt-8 border-l-2 border-accent pl-5">
-          <p className="font-display text-[24px]">Nothing planned yet.</p>
+          <p className="font-display text-[31px] leading-tight">Nothing planned yet.</p>
           <p className="mt-1 text-[15px] text-muted">Make a list, paste the link into your Partiful invite, and let your people claim what they&apos;re bringing.</p>
           <Link href="/new" className={`${ui.pill} mt-6`}>
             <PlusIcon size={18} />
@@ -48,7 +48,7 @@ export default async function Dashboard() {
                   >
                     <div className="min-w-0 flex-1">
                       <p className="text-[13px] text-cat-muted">{shortDateTime(s.startsAt, s.timeZone)}</p>
-                      <p className="mt-0.5 truncate font-display text-[26px] leading-tight tracking-[-0.015em]">{s.title}</p>
+                      <p className="mt-0.5 truncate font-display text-[32px] leading-tight">{s.title}</p>
                       <p className="mt-1.5 text-[14px]">
                         {s.needed > 0 ? `${s.needed} still needed` : "Everything's covered"}
                         <span className="text-cat-muted"> · {s.claimed} claimed</span>
@@ -85,7 +85,7 @@ export default async function Dashboard() {
       {sheets.length > 0 && (
         <Link
           href="/new"
-          className="bottom-safe fixed left-1/2 z-20 flex min-h-14 w-[calc(100%-2rem)] max-w-[34rem] -translate-x-1/2 items-center justify-between gap-3 rounded-2xl bg-pill py-2 pr-2 pl-5 text-[15px] text-pill-ink shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+          className="bottom-safe fixed left-1/2 z-20 flex min-h-14 w-[calc(100%-2rem)] max-w-[34rem] -translate-x-1/2 items-center justify-between gap-3 rounded-2xl bg-ink py-2 pr-2 pl-5 text-[15px] text-pill-ink shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
         >
           Plan a new party
           <span className="grid size-10 place-items-center rounded-xl bg-accent text-accent-ink">

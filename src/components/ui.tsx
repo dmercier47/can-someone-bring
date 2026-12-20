@@ -3,7 +3,7 @@ import Link from "next/link";
 /**
  * Shared class names so host and guest screens stay consistent.
  * Radius scale: 12px (rounded-xl) for inputs and icon buttons, 20px for cards/sheets, pill only for actions.
- * Hedvig has one weight, so emphasis comes from size, the serif display face, and ink vs. muted color.
+ * Both fonts have one weight, so emphasis comes from size, the condensed display face, and ink vs. muted color.
  */
 export const ui = {
   input:
@@ -18,13 +18,13 @@ export const ui = {
   ghost: "inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-hair bg-surface px-4 text-[14px]",
   iconBtn: "grid size-11 shrink-0 place-items-center rounded-xl border border-hair bg-surface text-ink",
   card: "rounded-[20px] border border-hair bg-surface p-5",
-  eyebrow: "text-[11px] tracking-[0.12em] uppercase",
-  h1: "font-display text-[40px] leading-[1.02] tracking-[-0.02em]",
+  eyebrow: "text-[13px]",
+  h1: "font-display text-[50px] leading-none",
 };
 
 export function Wordmark({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} className="font-display text-[18px] tracking-[-0.01em]">
+    <Link href={href} className="font-display text-[22px]">
       can someone bring<span className="text-accent">?</span>
     </Link>
   );

@@ -66,7 +66,7 @@ export default async function HostSheetPage({ params, searchParams }: Props) {
       {isNew && <ScrollToTop />}
       {isNew && (
         <p className="mt-6 border-l-2 border-accent pl-4 text-[15px] leading-relaxed">
-          <span className="font-display text-[18px]">Your list is ready.</span>
+          <span className="font-display text-[23px] leading-tight">Your list is ready.</span>
           <br />
           <span className="text-ink/75">Tap the pencil on any category to change it, then copy the link into your Partiful invite.</span>
         </p>

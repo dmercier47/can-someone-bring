@@ -130,12 +130,12 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
     const queues = categories.map((c, idx) =>
       c.slots
         .filter((s) => s.quantity - takenCount(claimsBySlot.get(s.id) ?? []) > 0)
-        .map((s) => ({ slot: s, cat: c, color: categoryColor(c, idx) })),
+        .map((s) => ({ slot: s, color: categoryColor(c, idx) })),
     );
-    const out: { slot: Slot; sticker: StickerKey; color: CategoryColor }[] = [];
+    const out: { slot: Slot; color: CategoryColor }[] = [];
     for (let i = 0; out.length < 3 && queues.some((q) => q.length > i); i++) {
       for (const q of queues) {
-        if (q[i] && out.length < 3) out.push({ slot: q[i].slot, sticker: q[i].slot.sticker ?? q[i].cat.sticker, color: q[i].color });
+        if (q[i] && out.length < 3) out.push({ slot: q[i].slot, color: q[i].color });
       }
     }
     return out;
@@ -250,7 +250,7 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
   return (
     <>
       {/* Header sentence: the product's name, in action. Open items get a marker highlight in their category color. */}
-      <h1 className="mt-7 font-display text-[30px] leading-[1.18] tracking-[-0.015em] text-faint">
+      <h1 className="mt-7 font-display text-[38px] leading-[1.1] text-faint">
         {sheet.hostName}&apos;s hosting <span className="text-ink">{sheet.title}</span> {when}.{" "}
         {asks.length > 0 ? (
           <>
@@ -261,15 +261,13 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
                 <span className="marker" style={{ "--hl": `var(--cat-${a.color})` } as React.CSSProperties}>
                   {lowerFirst(a.slot.name)}
                 </span>
-                <Sticker name={a.sticker} size={32} className="-mt-1.5 ml-1 align-middle" />
               </Fragment>
             ))}
             ?
           </>
         ) : (
           <>
-            <span className="marker">The table is set.</span>
-            <Sticker name="party" size={32} className="-mt-1.5 ml-1 align-middle" /> Just bring yourself.
+            <span className="marker">The table is set.</span> Just bring yourself.
           </>
         )}
       </h1>
@@ -281,7 +279,7 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
 
       <div className="mt-7 mb-6 flex items-end justify-between gap-4">
         <p className="flex items-baseline gap-2.5">
-          {/* Big number in the sans: the serif "11" reads as "ll". */}
+          {/* Big number in the sans, as a light contrast to the heavy headline. */}
           <span className="text-[60px] leading-[0.75] tracking-[-0.04em] tabular-nums">{stillNeeded}</span>
           <span className="text-[14px] text-muted">still needed</span>
         </p>
@@ -326,7 +324,7 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
             >
               <div className="flex items-center gap-2.5 pb-2">
                 <Sticker name={cat.sticker} size={36} className="-ml-0.5" />
-                <h2 id={`h-${cat.id}`} className="flex-1 font-display text-[24px] tracking-[-0.015em]">
+                <h2 id={`h-${cat.id}`} className="flex-1 font-display text-[31px] leading-tight">
                   {cat.name}
                 </h2>
                 <span className={`${ui.eyebrow} text-cat-muted`}>{open > 0 ? `${open} open` : "All set"}</span>
@@ -351,7 +349,7 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
       {/* Floating action: "something else", and what you're bringing once you've claimed */}
       {(sheet.allowGuestItems || myClaims.length > 0) && (
         <div className="animate-pop-in bottom-safe fixed left-1/2 z-20 w-[calc(100%-2rem)] max-w-[34rem] -translate-x-1/2">
-          <div className="flex min-h-14 items-center gap-3 rounded-2xl bg-pill py-2 pr-2 pl-5 text-pill-ink shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
+          <div className="flex min-h-14 items-center gap-3 rounded-2xl bg-ink py-2 pr-2 pl-5 text-pill-ink shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
             {myClaims.length > 0 ? (
               <p className="min-w-0 flex-1 leading-tight">
                 <span className="block text-[12px] text-pill-ink/60">You&apos;re bringing</span>
@@ -385,7 +383,7 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
       {toast && (
         <div
           role="status"
-          className="animate-fade-in fixed inset-x-0 top-4 z-50 mx-auto w-fit max-w-[90vw] rounded-xl bg-pill px-4 py-3 text-[14px] text-pill-ink shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+          className="animate-fade-in fixed inset-x-0 top-4 z-50 mx-auto w-fit max-w-[90vw] rounded-xl bg-ink px-4 py-3 text-[14px] text-pill-ink shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
         >
           {toast}
         </div>
@@ -627,7 +625,7 @@ function BottomSheet({
         <div className={`flex items-center gap-3 ${visible?.keyboardOpen ? "mb-3" : "mb-5"}`}>
           <Sticker name={sticker} size={visible?.keyboardOpen ? 32 : 48} />
           <h3
-            className={`flex-1 font-display leading-tight tracking-[-0.015em] ${visible?.keyboardOpen ? "text-[20px]" : "text-[26px]"}`}
+            className={`flex-1 font-display leading-tight ${visible?.keyboardOpen ? "text-[25px]" : "text-[32px]"}`}
           >
             {title}
           </h3>
@@ -700,7 +698,7 @@ function EmailField({ value, onChange, attempted }: { value: string; onChange: (
           placeholder="you@email.com"
         />
       </label>
-      <p className="mt-1.5 text-[13px] text-faint">We&apos;ll send a link to change this later. No account.</p>
+      <p className="mt-1.5 text-[13px] text-faint">We&apos;ll send you a link in case you need to make changes later. No account needed.</p>
       <p className="text-[13px] text-accent" aria-live="polite">
         {bad && (touched || attempted) ? "That email looks off." : ""}
       </p>

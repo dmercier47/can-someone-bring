@@ -162,7 +162,7 @@ function BandView({ cat, claimsBySlot, onEdit }: { cat: Category; claimsBySlot: 
     <>
       <div className="flex items-center gap-2.5 pb-2">
         <Sticker name={cat.sticker} size={36} className="-ml-0.5" />
-        <h2 className="flex-1 font-display text-[24px] tracking-[-0.015em]">{cat.name}</h2>
+        <h2 className="flex-1 font-display text-[31px] leading-tight">{cat.name}</h2>
         {/* Pencil: always visible on touch screens (no hover there); appears on hover/focus with a mouse. */}
         <button
           type="button"
@@ -293,7 +293,7 @@ function BandEditor({
         </button>
         <input
           id={`cat-${d.id}`}
-          className="h-11 w-0 min-w-0 flex-1 rounded-xl bg-white/45 px-3 font-display text-[20px] tracking-[-0.01em] outline-none placeholder:text-cat-muted focus:bg-white/75"
+          className="h-11 w-0 min-w-0 flex-1 rounded-xl bg-white/45 px-3 font-display text-[25px] outline-none placeholder:text-cat-muted focus:bg-white/75"
           value={d.name}
           onChange={(e) => {
             const name = e.target.value;
