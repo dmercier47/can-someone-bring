@@ -1,10 +1,7 @@
 @import "tailwindcss";
 
 /*
-  Visual identity: "Bands", After dark: near-black page, cool white ink, chartreuse actions, bright category tints as full-width bands,
-  hairline dividers instead of boxes-in-boxes, Special Gothic Condensed One (display) + Hedvig Letters Sans (text),
-  Fluent 3D stickers as the only illustration, drawn line icons (src/components/icons.tsx).
-  Radius scale: 12px (inputs, icon buttons), 20px (cards, sheets), pill only for actions.
+  Color values and global styles. When to use them: DESIGN.md.
   Use tokens via Tailwind: bg-bg, text-ink, text-faint, border-hair, bg-cat-yellow, bg-pill, etc.
 */
 :root {
@@ -95,6 +92,26 @@ input::-webkit-date-and-time-value {
   padding: 0 0.08em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+/* Homepage photo: edges dissolve into the page instead of sitting in a box. */
+.photo-fade {
+  --fade-y: linear-gradient(to bottom, rgb(0 0 0 / 0.2), #000 26%, #000 54%, transparent 85%);
+  mask-image: var(--fade-y);
+  mask-repeat: no-repeat;
+  clip-path: inset(1px 0); /* hides a hairline the mask leaves at fractional heights */
+}
+@media (min-width: 640px) {
+  .photo-fade {
+    mask-image: var(--fade-y), linear-gradient(to right, transparent, #000 22%, #000 84%, transparent);
+    mask-composite: intersect;
+  }
+}
+/* Two columns: nothing overlaps the photo, so show more of it and soften the top too. */
+@media (min-width: 1024px) {
+  .photo-fade {
+    --fade-y: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent 99%);
+  }
 }
 
 /* Bottom sheet animation */

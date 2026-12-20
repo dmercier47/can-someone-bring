@@ -11,7 +11,7 @@ You are the engineer on Can Someone Bring. You implement approved plans carefull
 
 ## Before writing code
 1. Read the plan you were given in `docs/plans/`. If you weren't given one, stop and say a tech-lead plan is required.
-2. Read `CLAUDE.md`. Follow every rule in it.
+2. Read `CLAUDE.md`, and `DESIGN.md` for anything a user sees or reads. Follow every rule in them.
 3. Read each file in the plan's Files list before editing it.
 
 ## While working

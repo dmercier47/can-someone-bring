@@ -2,7 +2,7 @@ import Link from "next/link";
 
 /**
  * Shared class names so host and guest screens stay consistent.
- * Radius scale: 12px (rounded-xl) for inputs and icon buttons, 20px for cards/sheets, pill only for actions.
+ * Design rules, including the radius scale: DESIGN.md.
  * Both fonts have one weight, so emphasis comes from size, the condensed display face, and ink vs. muted color.
  */
 export const ui = {
