@@ -460,16 +460,20 @@ export default function SignupBoard({ sheet, when, dateLabel, demo = false }: Pr
               })}
             </ul>
           ) : panel.kind === "done" && demo ? (
-            <div className="pb-2">
+            <>
               <p className="text-[17px] leading-snug">You&apos;re on {panel.title}.</p>
-              <p className="mt-1 text-[15px] text-muted">That&apos;s all your guests do.</p>
-              <Link href="/new" className={`${ui.pill} mt-5 w-full`}>
-                Plan a party
-              </Link>
-              <button type="button" onClick={() => setPanel(null)} className="mt-1 h-12 w-full text-[16px] text-muted">
-                Back to the list
-              </button>
-            </div>
+              {/* A new voice: above is what a guest sees, this band is us talking to the future host.
+                  It covers the sheet's own side and bottom padding, so it reads as a separate layer. */}
+              <div className="bleed-safe -mx-5 mt-7 bg-cat-yellow px-5 pt-6 text-cat-ink">
+                <p className="font-display text-[31px] leading-tight text-balance">That&apos;s it for guests. Your turn to host.</p>
+                <Link
+                  href="/new"
+                  className="mt-5 flex h-14 w-full items-center justify-center rounded-full bg-cat-ink px-7 text-[16px] text-white transition-transform active:scale-[0.98]"
+                >
+                  Plan a party
+                </Link>
+              </div>
+            </>
           ) : panel.kind === "done" ? (
             <div className="pb-2">
               <p className="text-[17px] leading-snug">You&apos;re on {panel.title}.</p>
