@@ -97,7 +97,8 @@ Reuse these before making something new:
 - **No hover-only UI.** Press feedback is a slight shrink (`active:scale-[0.98]`, or `active:scale-95` on small controls).
 - **Destructive actions** ask for a second tap in place. Never `confirm()`, `alert()` or `prompt()`: iOS can silently block them.
 - **Icons:** drawn line icons from `src/components/icons.tsx`. Never emoji or unicode glyphs.
-- **Stickers:** `<Sticker name="pie" />`, Microsoft Fluent 3D emoji, the only illustration. They belong on categories, templates and sheets, always beside visible text. Add new keys in `src/lib/stickers.ts` and check the URL returns 200.
+- **Stickers:** `<Sticker name="pie" />`, Microsoft Fluent 3D emoji, the only illustration (photos have their own rule). They belong on categories, templates and sheets, always beside visible text. Add new keys in `src/lib/stickers.ts` and check the URL returns 200.
+- **Photos:** one per page at most, on marketing pages only (the homepage for now). Direct flash, near-black background, hands and objects, no faces. No stock. Never in a box: edges fade into the page (`.photo-fade`), and text only overlaps the faded part. Files live in `src/images/`, shown with `next/image`.
 - **Motion:** short and functional, using `animate-sheet-up`, `animate-fade-in` and `animate-pop-in`. Any new animation also needs turning off under `prefers-reduced-motion`.
 
 ## Copy
