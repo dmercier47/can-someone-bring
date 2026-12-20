@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSheetBySlug } from "@/lib/sheets";
 import SignupBoard from "@/components/SignupBoard";
 import { shortDate, whenPhrase } from "@/lib/dates";
-import { ui } from "@/components/ui";
+import { DEMO_SLUG } from "@/lib/demo";
+import { ui, Wordmark } from "@/components/ui";
 import { ArrowUpRightIcon } from "@/components/icons";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -28,15 +30,20 @@ export default async function GuestSheetPage({ params }: Props) {
   const sheet = await getSheetBySlug(slug);
   if (!sheet) notFound();
 
+  const demo = slug === DEMO_SLUG;
   const dateLabel = shortDate(sheet.startsAt, sheet.timeZone);
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pt-4 pb-36">
       <nav className="flex h-11 items-center justify-between">
-        <span className="font-display text-[22px]">
-          can someone bring<span className="text-accent">?</span>
-        </span>
-        {sheet.partifulUrl && (
+        {demo ? (
+          <Wordmark />
+        ) : (
+          <span className="font-display text-[22px]">
+            can someone bring<span className="text-accent">?</span>
+          </span>
+        )}
+        {!demo && sheet.partifulUrl && (
           <a href={sheet.partifulUrl} className={ui.ghost}>
             Invite
             <ArrowUpRightIcon size={16} />
@@ -46,12 +53,15 @@ export default async function GuestSheetPage({ params }: Props) {
 
       <SignupBoard
         sheet={sheet}
+        demo={demo}
         when={whenPhrase(sheet.startsAt, sheet.timeZone)}
         dateLabel={dateLabel}
       />
 
-      <footer className="mt-14 text-center text-[12px] text-faint">
-        Made with <span className="font-display text-[15px] text-muted">can someone bring?</span>
+      <footer className="mt-4 text-center text-[12px] text-faint">
+        <Link href="/" className="inline-flex h-11 items-center gap-1 px-2">
+          Made with <span className="font-display text-[15px] text-muted">can someone bring?</span>
+        </Link>
       </footer>
     </main>
   );
