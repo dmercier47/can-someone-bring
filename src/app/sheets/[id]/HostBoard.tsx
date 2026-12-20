@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteCategory, reorderCategories, saveCategory, type DraftCategory } from "./actions";
 import { categoryColor, takenCount, type Category, type Claim } from "@/lib/types";
@@ -25,7 +25,11 @@ export default function HostBoard({ sheetId, categories, claims }: Props) {
   const router = useRouter();
   // At most one band is edited at a time; `draft` holds its unsaved changes.
   const [editing, setEditing] = useState<{ draft: DraftCategory; isNew: boolean; dirty: boolean } | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [busy, setBusy] = useState(false);
+  // Refreshing in a transition keeps the editor open (still "Saving…") until the new list has arrived,
+  // so the board never flashes the old items after Save.
+  const [refreshing, startRefresh] = useTransition();
+  const saving = busy || refreshing;
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState(categories.map((c) => c.id));
 
@@ -57,22 +61,26 @@ export default function HostBoard({ sheetId, categories, claims }: Props) {
 
   async function save() {
     if (!editing) return;
-    setSaving(true);
+    setBusy(true);
     const res = await saveCategory(sheetId, editing.draft);
-    setSaving(false);
+    setBusy(false);
     if (res.error) return setError(res.error);
-    setEditing(null);
-    router.refresh();
+    startRefresh(() => {
+      setEditing(null);
+      router.refresh();
+    });
   }
 
   // BandEditor asks for a second tap before calling this.
   async function remove(cat: DraftCategory) {
-    setSaving(true);
+    setBusy(true);
     const res = await deleteCategory(sheetId, cat.id);
-    setSaving(false);
+    setBusy(false);
     if (res.error) return setError(res.error);
-    setEditing(null);
-    router.refresh();
+    startRefresh(() => {
+      setEditing(null);
+      router.refresh();
+    });
   }
 
   async function move(id: string, dir: -1 | 1) {

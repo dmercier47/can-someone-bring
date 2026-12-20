@@ -28,8 +28,8 @@ function previewWhen(local: string) {
 export default function NewSheetForm({ defaultName }: { defaultName: string }) {
   const [state, action, pending] = useActionState<NewSheetState, FormData>(createSheet, {});
   const [templateKey, setTemplateKey] = useState(TEMPLATES[0].key);
-  const [title, setTitle] = useState(TEMPLATES[0].title);
-  const [titleTouched, setTitleTouched] = useState(false);
+  // The template's name is only a placeholder, so typing never appends to it ("Dinner partySam's…").
+  const [title, setTitle] = useState("");
   const [hostName, setHostName] = useState(defaultName);
   const [timeZone, setTimeZone] = useState("");
   const [start, setStart] = useState("");
@@ -42,8 +42,10 @@ export default function NewSheetForm({ defaultName }: { defaultName: string }) {
 
   function pick(key: string) {
     setTemplateKey(key);
-    if (!titleTouched) setTitle(TEMPLATES.find((t) => t.key === key)?.title ?? "");
   }
+
+  const suggestedTitle = TEMPLATES.find((t) => t.key === templateKey)?.title ?? "";
+  const shownTitle = title.trim() || suggestedTitle;
 
   return (
     <form action={action} className="space-y-7">
@@ -84,13 +86,10 @@ export default function NewSheetForm({ defaultName }: { defaultName: string }) {
             name="title"
             className={ui.input}
             value={title}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              setTitleTouched(true);
-            }}
-            placeholder="e.g. Sam's birthday dinner"
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={suggestedTitle || "e.g. Sam's birthday dinner"}
             maxLength={80}
-            required
+            required={!suggestedTitle}
           />
         </label>
         <label className="block">
@@ -106,7 +105,7 @@ export default function NewSheetForm({ defaultName }: { defaultName: string }) {
             required
           />
           <span className="mt-1.5 block text-[13px] text-muted">
-            Guests see: &ldquo;{hostName.trim() || "You"}&apos;s hosting <b>{title.trim() || "…"}</b>
+            Guests see: &ldquo;{hostName.trim() || "You"}&apos;s hosting <b>{shownTitle || "…"}</b>
             {start && <> {previewWhen(start)}</>}.&rdquo;
           </span>
         </label>

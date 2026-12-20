@@ -22,8 +22,11 @@ type Panel =
   | { kind: "claim"; slot: Slot; category: Category }
   | { kind: "custom" }
   | { kind: "guests" }
-  | { kind: "done"; claimId: string; title: string; sticker: StickerKey; email: EmailState }
+  | { kind: "done"; claimId: string; title: string; sticker: StickerKey; email: EmailState; cheer: string }
   | null;
+
+// Confirmation heading after a claim; one is picked per claim.
+const CHEERS = ["Perfect.", "Love that.", "Gorgeous.", "You're a dream.", "Divine."];
 
 type GuestData = { guestName: string; dietaryNote?: string; guestEmail?: string };
 
@@ -51,6 +54,12 @@ function words(s: string) {
 function lowerFirst(s: string) {
   const firstWord = s.split(/\s/, 1)[0];
   return /[A-Z]/.test(firstWord.slice(1)) ? s : s.charAt(0).toLowerCase() + s.slice(1);
+}
+
+// A guest's "what exactly?" is their own words (often a brand, like "Fishwife"), so it stays as typed;
+// only the host's item name is lowercased to sit mid-sentence.
+function itemLabel(detail: string | null | undefined, slotName: string) {
+  return detail || lowerFirst(slotName);
 }
 
 export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; when: string; dateLabel: string }) {
@@ -83,7 +92,7 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
       const slots = sheet.categories.flatMap((c) => c.slots);
       const labels = sheet.claims
         .filter((c) => restored.includes(c.id))
-        .map((c) => lowerFirst(c.detail || slots.find((sl) => sl.id === c.slotId)?.name || "something"));
+        .map((c) => itemLabel(c.detail, slots.find((sl) => sl.id === c.slotId)?.name || "something"));
       setToast(labels.length ? `Welcome back. You're on ${labels.join(", ")}.` : "That one's already off the list.");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -146,7 +155,7 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
 
   /** Show the confirmation now; the email goes out on the side and only updates the line under the button. */
   function finishClaim(claimId: string, editToken: string, emailed: boolean, title: string, stickerKey: StickerKey) {
-    setPanel({ kind: "done", claimId, title, sticker: stickerKey, email: emailed ? "sending" : "none" });
+    setPanel({ kind: "done", claimId, title, sticker: stickerKey, email: emailed ? "sending" : "none", cheer: CHEERS[Math.floor(Math.random() * CHEERS.length)] });
     if (!emailed) return;
     const setEmailState = (email: EmailState) =>
       setPanel((p) => (p?.kind === "done" && p.claimId === claimId ? { ...p, email } : p));
@@ -176,7 +185,7 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
     setTokens(addTokens(sheet.slug, { [claim.id]: res.data.editToken }));
     rememberName(data.guestName);
     rememberEmail(guestEmail ?? "");
-    finishClaim(claim.id, res.data.editToken, res.data.emailed, `${lowerFirst(label)}${data.quantity > 1 ? ` (${data.quantity})` : ""}`, stickerKey);
+    finishClaim(claim.id, res.data.editToken, res.data.emailed, `${label}${data.quantity > 1 ? ` (${data.quantity})` : ""}`, stickerKey);
     router.refresh();
   }
 
@@ -211,22 +220,27 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
     setTokens(addTokens(sheet.slug, { [res.data.claimId]: res.data.editToken }));
     rememberName(data.guestName);
     rememberEmail(guestEmail ?? "");
-    finishClaim(res.data.claimId, res.data.editToken, res.data.emailed, lowerFirst(itemName), guessSticker(itemName) ?? categories.find((c) => c.id === categoryId)?.sticker ?? "plate");
+    finishClaim(res.data.claimId, res.data.editToken, res.data.emailed, itemName, guessSticker(itemName) ?? categories.find((c) => c.id === categoryId)?.sticker ?? "plate");
     router.refresh();
   }
 
   function findSimilar(text: string): string | null {
     const target = new Set(words(text));
     if (!target.size) return null;
+    const shared = (s: string) => new Set(words(s).filter((w) => target.has(w))).size;
+    // Closest match wins ("natural wine" → the Natural wine item, not Ana's orange wine);
+    // on a tie, point at the item on the list rather than a guest's note.
+    let best: { score: number; text: string } | null = null;
+    const consider = (score: number, text: string) => {
+      if (score > 0 && (!best || score > best.score)) best = { score, text };
+    };
     for (const slot of allSlots) {
-      const slotClaims = claimsBySlot.get(slot.id) ?? [];
-      if (!slotClaims.length) continue;
-      const haystack = [slot.name, ...slotClaims.map((c) => c.detail ?? "")].join(" ");
-      if (words(haystack).some((w) => target.has(w))) {
-        return `${slotClaims[0].guestName} is already bringing ${lowerFirst(slotClaims[0].detail || slot.name)}.`;
+      consider(shared(slot.name), `${slot.name} is already on the list.`);
+      for (const c of claimsBySlot.get(slot.id) ?? []) {
+        if (c.detail) consider(shared(c.detail), `${c.guestName} is already bringing ${c.detail}.`);
       }
     }
-    return null;
+    return (best as { text: string } | null)?.text ?? null;
   }
 
   function claimLabel(c: Claim) {
@@ -384,7 +398,7 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
             panel.kind === "claim"
               ? `Bring ${lowerFirst(panel.slot.name)}`
               : panel.kind === "done"
-                ? "Iconic."
+                ? panel.cheer
                 : panel.kind === "guests"
                   ? "Who's bringing what"
                   : "Bring something else"
@@ -445,7 +459,7 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
               open={openCount(panel.slot)}
               defaultName={name}
               defaultEmail={email}
-              onSubmit={(d) => addClaim(panel.slot.id, d, d.detail || panel.slot.name, panel.slot.sticker ?? panel.category.sticker)}
+              onSubmit={(d) => addClaim(panel.slot.id, d, itemLabel(d.detail, panel.slot.name), panel.slot.sticker ?? panel.category.sticker)}
             />
           ) : (
             <CustomForm
@@ -483,7 +497,7 @@ function SlotRow({
   // Second line: who's on it (and what), how many are left, or the host's note.
   const who = claims.map((c) => {
     const person = `${mine.includes(c.id) ? "You" : c.guestName}${c.quantity > 1 ? ` ×${c.quantity}` : ""}`;
-    return c.detail ? `${person}: ${lowerFirst(c.detail)}` : person;
+    return c.detail ? `${person}: ${c.detail}` : person;
   });
   const sub = [
     ...(slot.quantity > 1 && !full ? [`${open} of ${slot.quantity} left`] : []),

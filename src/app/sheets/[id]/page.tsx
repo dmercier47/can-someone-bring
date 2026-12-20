@@ -8,6 +8,7 @@ import ShareTools from "./ShareTools";
 import { ArrowLeftIcon } from "@/components/icons";
 import HostBoard from "./HostBoard";
 import PartyMenu from "./PartyMenu";
+import ScrollToTop from "./ScrollToTop";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string }> };
 
@@ -62,6 +63,7 @@ export default async function HostSheetPage({ params, searchParams }: Props) {
         {sheet.location && <> · {sheet.location}</>}
       </p>
 
+      {isNew && <ScrollToTop />}
       {isNew && (
         <p className="mt-6 border-l-2 border-accent pl-4 text-[15px] leading-relaxed">
           <span className="font-display text-[18px]">Your list is ready.</span>
