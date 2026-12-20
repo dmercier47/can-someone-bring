@@ -1,44 +1,39 @@
 import Link from "next/link";
 import { currentUser } from "@/lib/supabase/server";
 import { ui, Wordmark } from "@/components/ui";
-import Sticker from "@/components/Sticker";
-import type { StickerKey } from "@/lib/stickers";
 import type { CategoryColor } from "@/lib/types";
 
-type Ask = { text: string; sticker: StickerKey; color: CategoryColor };
+type Ask = { text: string; color: CategoryColor };
 
 /** Hero examples, one set picked per visit. Only things a host would really ask for. */
 const HEROES: [Ask, Ask, Ask][] = [
   [
-    { text: "dirty martini olives", sticker: "olive", color: "mint" },
-    { text: "a bouquet", sticker: "bouquet", color: "pink" },
-    { text: "more ice", sticker: "ice", color: "blue" },
+    { text: "dirty martini olives", color: "mint" },
+    { text: "a bouquet", color: "pink" },
+    { text: "more ice", color: "blue" },
   ],
   [
-    { text: "something sparkling", sticker: "champagne", color: "yellow" },
-    { text: "the good cheese", sticker: "cheese", color: "tomato" },
-    { text: "candles", sticker: "candle", color: "pink" },
+    { text: "something sparkling", color: "yellow" },
+    { text: "the good cheese", color: "tomato" },
+    { text: "candles", color: "pink" },
   ],
   [
-    { text: "natural wine", sticker: "wine", color: "pink" },
-    { text: "a disco ball", sticker: "discoBall", color: "blue" },
-    { text: "a baguette", sticker: "baguette", color: "yellow" },
+    { text: "natural wine", color: "pink" },
+    { text: "a disco ball", color: "blue" },
+    { text: "a baguette", color: "yellow" },
   ],
   [
-    { text: "tinned fish", sticker: "tin", color: "blue" },
-    { text: "flowers for the table", sticker: "bouquet", color: "mint" },
-    { text: "a cake", sticker: "cake", color: "yellow" },
+    { text: "tinned fish", color: "blue" },
+    { text: "flowers for the table", color: "mint" },
+    { text: "a cake", color: "yellow" },
   ],
 ];
 
 function Highlight({ ask }: { ask: Ask }) {
   return (
-    <>
-      <span className="marker" style={{ "--hl": `var(--cat-${ask.color})` } as React.CSSProperties}>
-        {ask.text}
-      </span>
-      <Sticker name={ask.sticker} size={38} className="-mt-2 ml-1 align-middle" />
-    </>
+    <span className="marker" style={{ "--hl": `var(--cat-${ask.color})` } as React.CSSProperties}>
+      {ask.text}
+    </span>
   );
 }
 

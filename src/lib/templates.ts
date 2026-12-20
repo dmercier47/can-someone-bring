@@ -7,7 +7,7 @@ export type Template = {
   name: string;
   blurb: string;
   sticker: StickerKey;
-  /** Suggested party name, prefilled in the form */
+  /** Suggested party name: the form's placeholder, used when the host leaves the name blank */
   title: string;
   categories: TemplateCategory[];
 };

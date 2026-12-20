@@ -20,7 +20,7 @@ Owned by the `product-manager` agent. Scope comes from `SPEC.md`; this file trac
 - **"I'll bring it" button is 36px tall**, below the 44px tap-target rule. Guests notice it at 375px.
 - **Name input has no maxlength**; the server quietly trims to 60, so a long name gets cut off without the guest seeing it.
 - **"Copy" buttons show "Copied" even when both clipboard paths fail**, so the guest thinks they saved a link they didn't.
-- **Proper nouns get lowercased mid-sentence** ("You're on jules's lasagna"), which reads as sloppy in the confirmation copy.
+- **Proper nouns in a host's item names get lowercased mid-sentence** ("You're on jules's lasagna"), which reads as sloppy in the confirmation copy. What guests type now stays as typed.
 - _Add ideas here with one line on why. The PM promotes them to Next._
 
 ## Done

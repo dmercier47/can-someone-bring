@@ -21,7 +21,8 @@ export async function createSheet(_: NewSheetState, form: FormData): Promise<New
   if (!user) redirect("/login?next=/new");
 
   const template = getTemplate(String(form.get("template") ?? ""));
-  const title = text(form, "title", 80);
+  // Left blank on a template: use its suggested name (shown as the field's placeholder).
+  const title = text(form, "title", 80) || template?.title || "";
   const hostName = text(form, "hostName", 60);
   const tzRaw = String(form.get("timeZone") ?? "");
   const timeZone = isValidTimeZone(tzRaw) ? tzRaw : "America/New_York";
