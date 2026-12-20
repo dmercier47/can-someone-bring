@@ -3,7 +3,8 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { categoryColor, takenCount, type Category, type CategoryColor, type Claim, type Sheet, type Slot } from "@/lib/types";
+import { categoryColor, takenCount, type Category, type Claim, type Sheet, type Slot } from "@/lib/types";
+import { askJoiner, lowerFirst, pickAsks } from "@/lib/asks";
 import { guessSticker, type StickerKey } from "@/lib/stickers";
 import { addGuestItem, claimSlot, dropClaim as dropClaimAction, sendClaimEmail } from "@/app/s/[slug]/actions";
 import Sticker from "./Sticker";
@@ -49,12 +50,6 @@ function words(s: string) {
     .split(/[^a-z0-9]+/)
     .map((w) => w.replace(/s$/, ""))
     .filter((w) => w.length > 2 && !STOP.has(w));
-}
-
-// Mid-sentence item names: "Bring cheese or charcuterie", but keep acronyms like "IPA" or "QA olives" as typed.
-function lowerFirst(s: string) {
-  const firstWord = s.split(/\s/, 1)[0];
-  return /[A-Z]/.test(firstWord.slice(1)) ? s : s.charAt(0).toLowerCase() + s.slice(1);
 }
 
 // A guest's "what exactly?" is their own words (often a brand, like "Fishwife"), so it stays as typed;
@@ -136,21 +131,7 @@ export default function SignupBoard({ sheet, when, dateLabel, demo = false }: Pr
   const myClaims = claims.filter((c) => mine.includes(c.id));
   const guests = [...new Set(claims.map((c) => c.guestName))];
 
-  // Up to three open items for the header sentence, taken round-robin across categories for variety.
-  const asks = useMemo(() => {
-    const queues = categories.map((c, idx) =>
-      c.slots
-        .filter((s) => s.quantity - takenCount(claimsBySlot.get(s.id) ?? []) > 0)
-        .map((s) => ({ slot: s, color: categoryColor(c, idx) })),
-    );
-    const out: { slot: Slot; color: CategoryColor }[] = [];
-    for (let i = 0; out.length < 3 && queues.some((q) => q.length > i); i++) {
-      for (const q of queues) {
-        if (q[i] && out.length < 3) out.push({ slot: q[i].slot, color: q[i].color });
-      }
-    }
-    return out;
-  }, [categories, claimsBySlot]);
+  const asks = useMemo(() => pickAsks(categories, claims), [categories, claims]);
 
   function rememberName(n: string) {
     setName(n);
@@ -283,7 +264,7 @@ export default function SignupBoard({ sheet, when, dateLabel, demo = false }: Pr
             Can someone bring{" "}
             {asks.map((a, i) => (
               <Fragment key={a.slot.id}>
-                {i > 0 && (i === asks.length - 1 ? " or " : ", ")}
+                {askJoiner(i, asks.length)}
                 <span className="marker" style={{ "--hl": `var(--cat-${a.color})` } as React.CSSProperties}>
                   {lowerFirst(a.slot.name)}
                 </span>
