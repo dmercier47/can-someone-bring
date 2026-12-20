@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 import { Wordmark } from "@/components/ui";
+import Track from "@/components/Track";
 import LoginForm from "./LoginForm";
 
 export const metadata = { title: "Sign in · Can Someone Bring" };
@@ -14,6 +15,7 @@ export default async function LoginPage({ searchParams }: Props) {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-4 pb-10">
+      <Track step={next === "/new" ? "/login/host" : "/login"} />
       <nav className="flex h-11 items-center">
         <Wordmark />
       </nav>

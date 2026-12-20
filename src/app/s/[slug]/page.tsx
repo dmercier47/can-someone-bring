@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSheetBySlug } from "@/lib/sheets";
 import SignupBoard from "@/components/SignupBoard";
+import Track from "@/components/Track";
 import { shortDate, whenPhrase } from "@/lib/dates";
 import { DEMO_SLUG } from "@/lib/demo";
 import { ui, Wordmark } from "@/components/ui";
@@ -35,6 +36,8 @@ export default async function GuestSheetPage({ params }: Props) {
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pt-4 pb-36">
+      {/* The demo only. Real party pages are private links and are never tracked. */}
+      {demo && <Track step="/s/demo" />}
       <nav className="flex h-11 items-center justify-between">
         {demo ? (
           <Wordmark />
