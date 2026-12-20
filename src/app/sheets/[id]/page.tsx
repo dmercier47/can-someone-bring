@@ -8,6 +8,7 @@ import Track from "@/components/Track";
 import ShareTools from "./ShareTools";
 import { ArrowLeftIcon } from "@/components/icons";
 import HostBoard from "./HostBoard";
+import { deleteCategory, reorderCategories, saveCategory } from "./actions";
 import PartyMenu from "./PartyMenu";
 import ScrollToTop from "./ScrollToTop";
 
@@ -20,7 +21,9 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function HostSheetPage({ params, searchParams }: Props) {
   const { id } = await params;
-  const isNew = (await searchParams).new === "1";
+  // "saved": they built this list before signing in, so they already know how to change it.
+  const fresh = (await searchParams).new;
+  const isNew = fresh === "1" || fresh === "saved";
   const sheet = await getHostSheet(id);
   if (!sheet) notFound();
 
@@ -70,7 +73,7 @@ export default async function HostSheetPage({ params, searchParams }: Props) {
         <p className="mt-6 border-l-2 border-accent pl-4 text-[15px] leading-relaxed">
           <span className="font-display text-[23px] leading-tight">Your list is ready.</span>
           <br />
-          <span className="text-ink/75">Tap the pencil on any category to change it, then copy the link into your Partiful invite.</span>
+          <span className="text-ink/75">{fresh === "saved" ? "Copy the link into your Partiful invite." : "Tap the pencil on any category to change it, then copy the link into your Partiful invite."}</span>
         </p>
       )}
 
@@ -100,7 +103,13 @@ export default async function HostSheetPage({ params, searchParams }: Props) {
         </div>
       )}
 
-      <HostBoard sheetId={sheet.id} categories={sheet.categories} claims={sheet.claims} />
+      <HostBoard
+        categories={sheet.categories}
+        claims={sheet.claims}
+        save={saveCategory.bind(null, sheet.id)}
+        remove={deleteCategory.bind(null, sheet.id)}
+        reorder={reorderCategories.bind(null, sheet.id)}
+      />
     </main>
   );
 }

@@ -14,14 +14,15 @@ export default async function NewSheetPage() {
     <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pt-4 pb-16">
       <Track step="/new" />
       <HostNav
+        href={user ? "/dashboard" : "/"}
         right={
-          <Link href="/dashboard" className="h-11 px-2 text-[14px] leading-[44px] text-muted">
+          <Link href={user ? "/dashboard" : "/"} className="h-11 px-2 text-[14px] leading-[44px] text-muted">
             Cancel
           </Link>
         }
       />
       <h1 className={`mt-7 mb-8 ${ui.h1}`}>New party</h1>
-      <NewSheetForm defaultName={defaultName} />
+      <NewSheetForm defaultName={defaultName} signedIn={Boolean(user)} />
     </main>
   );
 }

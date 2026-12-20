@@ -1,9 +1,11 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { sendLink, verifyCode, type LoginState } from "./actions";
 import { ui } from "@/components/ui";
 import Sticker from "@/components/Sticker";
+import { ArrowLeftIcon } from "@/components/icons";
 
 /**
  * Length of Supabase's email code (Supabase → Auth → Sign In / Providers → Email → "Email OTP Length").
@@ -11,7 +13,14 @@ import Sticker from "@/components/Sticker";
  */
 const OTP_LENGTH = 8;
 
-export default function LoginForm({ next, linkError }: { next: string; linkError: boolean }) {
+type Props = {
+  next: string;
+  linkError: boolean;
+  /** They planned a party first and are signing in to save it. */
+  savingParty: boolean;
+};
+
+export default function LoginForm({ next, linkError, savingParty }: Props) {
   const [sendState, send, sending] = useActionState<LoginState, FormData>(sendLink, { step: "email" });
   // Lets the host go back and fix a mistyped email after a code was sent.
   const [editingEmail, setEditingEmail] = useState(false);
@@ -21,15 +30,23 @@ export default function LoginForm({ next, linkError }: { next: string; linkError
   }, [sendState]);
 
   if (sendState.step === "sent" && !editingEmail && sendState.email) {
-    return <CodeStep email={sendState.email} next={next} onChangeEmail={() => setEditingEmail(true)} />;
+    return <CodeStep email={sendState.email} next={next} savingParty={savingParty} onChangeEmail={() => setEditingEmail(true)} />;
   }
 
   return (
     <div>
+      {savingParty && (
+        <Link href="/new/list" className="mb-3 flex h-11 w-fit items-center gap-1.5 text-[14px] text-muted">
+          <ArrowLeftIcon size={16} />
+          Your list
+        </Link>
+      )}
       <Sticker name="plate" size={64} />
-      <h1 className="mt-3 font-display text-[46px] leading-[1.02]">Host a party</h1>
+      <h1 className="mt-3 font-display text-[46px] leading-[1.02]">{savingParty ? "Save your party" : "Host a party"}</h1>
       <p className="mt-3 text-[17px] text-muted">
-        Enter your email and we&apos;ll send you a sign-in code. No password to remember.
+        {savingParty
+          ? "We'll email you a code so you can get back to this party. Your link is next."
+          : "Enter your email and we'll send you a sign-in code. No password to remember."}
       </p>
       {linkError && (
         <p className="mt-4 rounded-2xl bg-cat-yellow px-4 py-3 text-sm text-cat-ink">
@@ -61,7 +78,9 @@ export default function LoginForm({ next, linkError }: { next: string; linkError
   );
 }
 
-function CodeStep({ email, next, onChangeEmail }: { email: string; next: string; onChangeEmail: () => void }) {
+type CodeProps = { email: string; next: string; savingParty: boolean; onChangeEmail: () => void };
+
+function CodeStep({ email, next, savingParty, onChangeEmail }: CodeProps) {
   const [codeState, verify, verifying] = useActionState<LoginState, FormData>(verifyCode, { step: "sent" });
   const [, resend, resending] = useActionState<LoginState, FormData>(sendLink, { step: "sent" });
   const [code, setCode] = useState("");
@@ -128,7 +147,8 @@ function CodeStep({ email, next, onChangeEmail }: { email: string; next: string;
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted">Or tap the Sign in button in the email.</p>
+      {/* The email's button can open a different browser, where an unsaved party doesn't exist. */}
+      {!savingParty && <p className="mt-6 text-center text-sm text-muted">Or tap the Sign in button in the email.</p>}
 
       <div className="mt-2 flex items-center justify-center gap-2 text-[14px] text-muted">
         <form action={resend} onSubmit={() => setResent(true)}>

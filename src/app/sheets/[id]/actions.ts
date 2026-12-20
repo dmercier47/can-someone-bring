@@ -4,13 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { fromLocalInput, isValidTimeZone } from "@/lib/dates";
-import { guessSticker, isSticker } from "@/lib/stickers";
-import { CATEGORY_COLORS, type CategoryColor } from "@/lib/types";
+import { guessSticker } from "@/lib/stickers";
+import { cleanCategory, cleanText as clean, type DraftCategory } from "@/lib/party-input";
 
 // All writes run as the signed-in host, so Row Level Security limits them to the host's own sheets.
 
-export type DraftSlot = { id: string; name: string; quantity: number; note?: string };
-export type DraftCategory = { id: string; name: string; sticker: string; color?: CategoryColor; slots: DraftSlot[] };
 export type Details = {
   title: string;
   hostName: string;
@@ -24,7 +22,6 @@ export type Details = {
 type Result = { error?: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const clean = (s: unknown, max: number) => (typeof s === "string" ? s.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 /** Loads the sheet (RLS: only if this host owns it) with its category/slot ids for diffing. */
 async function ownedSheet(sheetId: string) {
@@ -54,10 +51,10 @@ export async function saveCategory(sheetId: string, cat: DraftCategory): Promise
   if (!owned) return { error: "Couldn't find that party." };
   const { supabase, sheet } = owned;
 
-  const name = clean(cat.name, 40);
-  const slots = (Array.isArray(cat.slots) ? cat.slots : []).filter((s) => clean(s.name, 80)).slice(0, 60);
+  const checked = cleanCategory(cat);
+  if ("error" in checked) return checked;
+  const { name, sticker, color, slots } = checked.category;
   if (!UUID.test(cat.id) || !slots.every((s) => UUID.test(s.id))) return { error: "Something went wrong. Reload and try again." };
-  if (!name) return { error: "Give this category a name." };
 
   const existing = sheet.categories.find((c) => c.id === cat.id);
   const position = existing?.position ?? Math.max(0, ...sheet.categories.map((c) => c.position)) + 1;
@@ -67,8 +64,8 @@ export async function saveCategory(sheetId: string, cat: DraftCategory): Promise
     id: cat.id,
     sheet_id: sheetId,
     name,
-    sticker: isSticker(cat.sticker) ? cat.sticker : (guessSticker(name) ?? "plate"),
-    color: cat.color && CATEGORY_COLORS.includes(cat.color) ? cat.color : null,
+    sticker,
+    color: color ?? null,
     position,
   });
   if (c.error) return { error: "Couldn't save. Try again?" };
@@ -80,16 +77,15 @@ export async function saveCategory(sheetId: string, cat: DraftCategory): Promise
   if (slots.length) {
     const s = await supabase.from("slots").upsert(
       slots.map((s, j) => {
-        const slotName = clean(s.name, 80);
         const prev = oldSlots.get(s.id);
         return {
           id: s.id,
           category_id: cat.id,
-          name: slotName,
-          quantity: Math.min(50, Math.max(1, Math.round(Number(s.quantity) || 1))),
-          note: clean(s.note, 140) || null,
+          name: s.name,
+          quantity: s.quantity,
+          note: s.note ?? null,
           // Keep an item's sticker unless it was renamed; otherwise guess from the name.
-          sticker: prev && prev.name === slotName ? prev.sticker : (guessSticker(slotName) ?? null),
+          sticker: prev && prev.name === s.name ? prev.sticker : (guessSticker(s.name) ?? null),
           position: j + 1,
         };
       }),

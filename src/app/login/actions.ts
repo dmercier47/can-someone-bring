@@ -1,17 +1,13 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
-import { NEXT_COOKIE } from "@/lib/auth-redirect";
+import { NEXT_COOKIE, safeNext } from "@/lib/auth-redirect";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 
 export type LoginState = { step: "email" | "sent"; email?: string; error?: string };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function safeNext(next: unknown) {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
-}
 
 export async function sendLink(_: LoginState, form: FormData): Promise<LoginState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
@@ -50,5 +46,6 @@ export async function verifyCode(_: LoginState, form: FormData): Promise<LoginSt
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
   if (error) return { step: "sent", email, error: "That code didn't work. Check it, or send a new one." };
+  (await cookies()).delete(NEXT_COOKIE);
   redirect(next);
 }

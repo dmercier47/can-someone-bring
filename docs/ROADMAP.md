@@ -16,9 +16,9 @@ Owned by the `product-manager` agent. Scope comes from `SPEC.md`; this file trac
 8. **Landing page polish and launch to friends.** (Step 7)
 
 ## Later / ideas
-- **Ask for email after the host sees their list**, not before. Today "Plan a party" hits sign-in first, likely the biggest drop-off.
-- **Preselect "Dinner party"** on the new party form instead of the empty "Start from scratch".
-- **Basic funnel analytics**: demo opened, claim made, "Plan a party" tapped, party created. There are none today.
+- **Very long unbroken names scroll the guest page sideways** (fixed on the host list).
+- **Quick repeat taps on "Move up" count once** on a saved party, because fresh data resets the order mid-tap.
+- **Remember the "enter your code" step** if an in-app browser reloads while the host checks their email. Today they go back to the email step; the list survives.
 - **Change a claim in place** (quantity, "what exactly?", dietary note) from the edit link, instead of drop and reclaim. Only if guests ask.
 - **"I'll bring it" button is 36px tall**, below the 44px tap-target rule. Guests notice it at 375px.
 - **Name input has no maxlength**; the server quietly trims to 60, so a long name gets cut off without the guest seeing it.
@@ -27,6 +27,8 @@ Owned by the `product-manager` agent. Scope comes from `SPEC.md`; this file trac
 - _Add ideas here with one line on why. The PM promotes them to Next._
 
 ## Done
+- Plan first, sign in to save: new hosts build their list before giving an email. "Dinner party" is preselected.
+- Page-view analytics for the hosting steps, never on real party pages.
 - Demo leads to hosting: browser-only claims, no optional fields, "Plan a party" after a claim and in the floating bar. "Made with" on guest pages links home.
 - Guest signup page (`/s/[slug]`), mobile first. (Step 1)
 - Supabase schema, real data, claiming. (Step 2)
