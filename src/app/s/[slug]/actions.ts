@@ -8,11 +8,14 @@ import { guestLinkEmail, sendEmail } from "@/lib/mail";
 import { normalizeEmail } from "@/lib/email";
 import { guestLinkUrl } from "@/lib/edit-link";
 import { whenPhrase } from "@/lib/dates";
+import { DEMO_SLUG } from "@/lib/demo";
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
 type GuestInput = { guestName: string; detail?: string; dietaryNote?: string; quantity?: number; guestEmail?: string };
 
+// The demo page never calls these; this keeps old tabs and scripts from writing to the shared demo.
+const DEMO_ERROR = "This is just a demo. Plan your own party to save claims.";
 const EMAIL_ERROR = "That email looks off.";
 
 /** Blank → null (no email); invalid → undefined; otherwise the normalized address. */
@@ -43,6 +46,7 @@ export async function claimSlot(
   input: GuestInput,
 ): Promise<ActionResult<{ claimId: string; editToken: string; emailed: boolean }>> {
   const guestName = clean(input.guestName, 60);
+  if (slug === DEMO_SLUG) return { ok: false, error: DEMO_ERROR };
   if (!SLUG.test(slug) || !UUID.test(slotId)) return { ok: false, error: "That item isn't on the list anymore." };
   if (!guestName) return { ok: false, error: "Add your name so the host knows who's bringing it." };
   const count = Number.isInteger(input.quantity) ? (input.quantity as number) : 1;
@@ -75,6 +79,7 @@ export async function addGuestItem(
 ): Promise<ActionResult<{ slotId: string; claimId: string; editToken: string; emailed: boolean }>> {
   const guestName = clean(input.guestName, 60);
   const name = clean(itemName, 80);
+  if (slug === DEMO_SLUG) return { ok: false, error: DEMO_ERROR };
   if (!SLUG.test(slug) || !UUID.test(categoryId)) return { ok: false, error: "That category isn't on the list anymore." };
   if (!name) return { ok: false, error: "What are you bringing?" };
   if (!guestName) return { ok: false, error: "Add your name so the host knows who's bringing it." };

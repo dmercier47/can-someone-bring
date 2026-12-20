@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { categoryColor, takenCount, type Category, type CategoryColor, type Claim, type Sheet, type Slot } from "@/lib/types";
 import { guessSticker, type StickerKey } from "@/lib/stickers";
@@ -62,7 +63,15 @@ function itemLabel(detail: string | null | undefined, slotName: string) {
   return detail || lowerFirst(slotName);
 }
 
-export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; when: string; dateLabel: string }) {
+type Props = {
+  sheet: Sheet;
+  when: string;
+  dateLabel: string;
+  /** The public demo: claims stay in this tab, and the only extra action is planning a party. */
+  demo?: boolean;
+};
+
+export default function SignupBoard({ sheet, when, dateLabel, demo = false }: Props) {
   const router = useRouter();
   const [categories, setCategories] = useState<Category[]>(sheet.categories);
   const [claims, setClaims] = useState<Claim[]>(sheet.claims);
@@ -80,6 +89,7 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
   }, [sheet]);
 
   useEffect(() => {
+    if (demo) return;
     try {
       setName(localStorage.getItem(NAME_KEY) ?? "");
     } catch {}
@@ -100,10 +110,11 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
 
   // Pick up other guests' claims when someone comes back to the tab.
   useEffect(() => {
+    if (demo) return; // a refresh would wipe the visitor's demo claims
     const onVisible = () => document.visibilityState === "visible" && router.refresh();
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [router]);
+  }, [router, demo]);
 
   const mine = useMemo(() => Object.keys(tokens), [tokens]);
 
@@ -170,6 +181,15 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
     label: string,
     stickerKey: StickerKey,
   ) {
+    const title = `${label}${data.quantity > 1 ? ` (${data.quantity})` : ""}`;
+    if (demo) {
+      const id = `demo-${Date.now()}`; // randomUUID needs https, and phones test over http
+      setClaims((cs) => [...cs, { id, slotId, guestName: data.guestName, quantity: data.quantity }]);
+      setTokens((t) => ({ ...t, [id]: "demo" }));
+      setName(data.guestName);
+      finishClaim(id, "", false, title, stickerKey);
+      return;
+    }
     setBusy(true);
     const res = await claimSlot(sheet.slug, slotId, data);
     setBusy(false);
@@ -185,7 +205,7 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
     setTokens(addTokens(sheet.slug, { [claim.id]: res.data.editToken }));
     rememberName(data.guestName);
     rememberEmail(guestEmail ?? "");
-    finishClaim(claim.id, res.data.editToken, res.data.emailed, `${label}${data.quantity > 1 ? ` (${data.quantity})` : ""}`, stickerKey);
+    finishClaim(claim.id, res.data.editToken, res.data.emailed, title, stickerKey);
     router.refresh();
   }
 
@@ -194,6 +214,10 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
     if (!token) return;
     const prev = claims;
     setClaims((cs) => cs.filter((c) => c.id !== id)); // optimistic
+    if (demo) {
+      setToast("All good. It's back up for grabs.");
+      return;
+    }
     const res = await dropClaimAction(sheet.slug, id, token);
     if (!res.ok) {
       setClaims(prev);
@@ -249,6 +273,8 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
 
   return (
     <>
+      {demo && <p className="mt-5 -mb-2 border-l-2 border-accent pl-3 text-[14px] text-muted">Just a demo. Claim something.</p>}
+
       {/* Header sentence: the product's name, in action. Open items get a marker highlight in their category color. */}
       <h1 className="mt-7 font-display text-[38px] leading-[1.1] text-faint">
         {sheet.hostName}&apos;s hosting <span className="text-ink">{sheet.title}</span> {when}.{" "}
@@ -347,7 +373,19 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
       </div>
 
       {/* Floating action: "something else", and what you're bringing once you've claimed */}
-      {(sheet.allowGuestItems || myClaims.length > 0) && (
+      {demo ? (
+        <div className="animate-pop-in bottom-safe fixed left-1/2 z-20 w-[calc(100%-2rem)] max-w-[34rem] -translate-x-1/2">
+          <div className="flex min-h-14 items-center gap-3 rounded-2xl bg-ink py-2 pr-2 pl-5 text-pill-ink shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
+            <p className="min-w-0 flex-1 truncate text-[15px]">Having people over?</p>
+            <Link
+              href="/new"
+              className="flex h-11 shrink-0 items-center rounded-full bg-accent px-5 text-[14px] text-accent-ink transition-transform active:scale-95"
+            >
+              Plan a party
+            </Link>
+          </div>
+        </div>
+      ) : (sheet.allowGuestItems || myClaims.length > 0) && (
         <div className="animate-pop-in bottom-safe fixed left-1/2 z-20 w-[calc(100%-2rem)] max-w-[34rem] -translate-x-1/2">
           <div className="flex min-h-14 items-center gap-3 rounded-2xl bg-ink py-2 pr-2 pl-5 text-pill-ink shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
             {myClaims.length > 0 ? (
@@ -421,6 +459,21 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
                 );
               })}
             </ul>
+          ) : panel.kind === "done" && demo ? (
+            <>
+              <p className="text-[17px] leading-snug">You&apos;re on {panel.title}.</p>
+              {/* A new voice: above is what a guest sees, this band is us talking to the future host.
+                  It covers the sheet's own side and bottom padding, so it reads as a separate layer. */}
+              <div className="bleed-safe -mx-5 mt-7 bg-cat-yellow px-5 pt-6 text-cat-ink">
+                <p className="font-display text-[31px] leading-tight text-balance">That&apos;s it for guests. Your turn to host.</p>
+                <Link
+                  href="/new"
+                  className="mt-5 flex h-14 w-full items-center justify-center rounded-full bg-cat-ink px-7 text-[16px] text-white transition-transform active:scale-[0.98]"
+                >
+                  Plan a party
+                </Link>
+              </div>
+            </>
           ) : panel.kind === "done" ? (
             <div className="pb-2">
               <p className="text-[17px] leading-snug">You&apos;re on {panel.title}.</p>
@@ -453,6 +506,7 @@ export default function SignupBoard({ sheet, when, dateLabel }: { sheet: Sheet; 
             <ClaimForm
               busy={busy}
               key={panel.slot.id}
+              nameOnly={demo}
               slot={panel.slot}
               open={openCount(panel.slot)}
               defaultName={name}
@@ -536,7 +590,7 @@ function SlotRow({
           aria-label={`I'll bring ${slot.name}`}
         >
           <PlusIcon size={15} strokeWidth={2.2} />
-          {slot.quantity > 1 && claims.length > 0 ? "I'll bring one" : "I'll bring it"}
+          {slot.quantity > 1 ? "I'll bring one" : "I'll bring it"}
         </button>
       )}
     </li>
@@ -718,7 +772,9 @@ function NameAndDiet({
   setName,
   diet,
   setDiet,
+  nameOnly = false,
 }: {
+  nameOnly?: boolean;
   name: string;
   setName: (s: string) => void;
   diet: string;
@@ -739,7 +795,7 @@ function NameAndDiet({
           enterKeyHint="done"
         />
       </label>
-      {showDiet ? (
+      {nameOnly ? null : showDiet ? (
         <label className="block">
           <span className={ui.label}>Dietary notes</span>
           <input
@@ -773,6 +829,7 @@ function SubmitButton({ children, disabled, busy }: { children: React.ReactNode;
 }
 
 function ClaimForm({
+  nameOnly,
   slot,
   open,
   defaultName,
@@ -780,6 +837,8 @@ function ClaimForm({
   busy,
   onSubmit,
 }: {
+  /** The demo skips the optional fields. */
+  nameOnly: boolean;
   slot: Slot;
   /** Spots still open on this item; guests can take more than one. */
   open: number;
@@ -842,21 +901,23 @@ function ClaimForm({
           </div>
         </div>
       )}
-      <label className="block">
-        <span className={ui.label}>
-          What exactly? (optional)
-        </span>
-        <input
-          className={inputCls}
-          value={detail}
-          onChange={(e) => setDetail(e.target.value)}
-          placeholder={slot.note ?? "Brand, flavor, anything specific"}
-        />
-      </label>
-      <NameAndDiet name={name} setName={setName} diet={diet} setDiet={setDiet} />
-      <EmailField value={email} onChange={setEmail} attempted={attempted} />
+      {!nameOnly && (
+        <label className="block">
+          <span className={ui.label}>
+            What exactly? (optional)
+          </span>
+          <input
+            className={inputCls}
+            value={detail}
+            onChange={(e) => setDetail(e.target.value)}
+            placeholder={slot.note ?? "Brand, flavor, anything specific"}
+          />
+        </label>
+      )}
+      <NameAndDiet name={name} setName={setName} diet={diet} setDiet={setDiet} nameOnly={nameOnly} />
+      {!nameOnly && <EmailField value={email} onChange={setEmail} attempted={attempted} />}
       <SubmitButton busy={busy} disabled={!name.trim() || emailBad(email)}>
-        {count > 1 ? `I'm bringing ${count}` : "I'm bringing it"}
+        {count > 1 ? `I'm bringing ${count}` : slot.quantity > 1 ? "I'm bringing one" : "I'm bringing it"}
       </SubmitButton>
     </form>
   );

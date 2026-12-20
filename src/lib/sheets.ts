@@ -2,6 +2,7 @@ import "server-only";
 import { supabaseAdmin } from "./supabase/admin";
 import { supabaseServer } from "./supabase/server";
 import { demoStartsAt } from "./dates";
+import { DEMO_SLUG } from "./demo";
 import { guessSticker, isSticker, type StickerKey } from "./stickers";
 import { CATEGORY_COLORS, takenCount, type CategoryColor, type Sheet } from "./types";
 
@@ -52,7 +53,7 @@ export async function getSheetBySlug(slug: string): Promise<Sheet | null> {
   if (error) throw error;
   if (!data) return null;
   const sheet = mapSheet(data);
-  return slug === "demo" ? { ...sheet, startsAt: demoStartsAt(sheet.timeZone) } : sheet;
+  return slug === DEMO_SLUG ? { ...sheet, startsAt: demoStartsAt(sheet.timeZone) } : sheet;
 }
 
 /** A sheet the signed-in host owns (RLS enforces ownership). */

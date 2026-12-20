@@ -6,8 +6,8 @@ with sheet as (
   insert into public.sheets (slug, title, host_name, starts_at, time_zone, location, host_note, partiful_url)
   values ('demo', 'Pasta night', 'Jules', '2026-12-06 19:00:00-05', 'America/New_York',
           'Jules''s place · Ridgewood',
-          'I''m making a big pot of pasta. Grab anything below or add your own. Plus-ones welcome.',
-          'https://partiful.com')
+          'I''m making a big pot of pasta. Grab anything below.',
+          null)
   returning id
 ),
 cats as (
