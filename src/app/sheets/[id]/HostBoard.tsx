@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { deleteCategory, reorderCategories, saveCategory, type DraftCategory } from "./actions";
 import { categoryColor, takenCount, type Category, type Claim } from "@/lib/types";
+import type { DraftCategory } from "@/lib/party-input";
 import { guessSticker, isSticker } from "@/lib/stickers";
 import { uuid } from "@/lib/uuid";
 import Sticker from "@/components/Sticker";
@@ -11,7 +11,18 @@ import { ui } from "@/components/ui";
 import { CARD_BG, IconButton, Stepper, StylePicker } from "@/components/editor";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, PencilIcon, PlusIcon, TrashIcon } from "@/components/icons";
 
-type Props = { sheetId: string; categories: Category[]; claims: Claim[] };
+type Result = { error?: string };
+type Props = {
+  categories: Category[];
+  claims: Claim[];
+  /** Where changes go: the database for a saved party, this browser for one planned before sign-in. */
+  save: (cat: DraftCategory) => Promise<Result>;
+  remove: (categoryId: string) => Promise<Result>;
+  reorder: (orderedIds: string[]) => Promise<Result>;
+  onEditing?: (open: boolean) => void;
+  /** The party only exists in this browser, so there's nothing to fetch again after a change. */
+  unsaved?: boolean;
+};
 
 const toDraft = (c: Category): DraftCategory => ({
   id: c.id,
@@ -21,7 +32,7 @@ const toDraft = (c: Category): DraftCategory => ({
   slots: c.slots.map((s) => ({ id: s.id, name: s.name, quantity: s.quantity, note: s.note })),
 });
 
-export default function HostBoard({ sheetId, categories, claims }: Props) {
+export default function HostBoard({ categories, claims, save: saveCategory, remove: deleteCategory, reorder: reorderCategories, onEditing, unsaved }: Props) {
   const router = useRouter();
   // At most one band is edited at a time; `draft` holds its unsaved changes.
   const [editing, setEditing] = useState<{ draft: DraftCategory; isNew: boolean; dirty: boolean } | null>(null);
@@ -35,6 +46,9 @@ export default function HostBoard({ sheetId, categories, claims }: Props) {
 
   // Adopt fresh server data (after saves, or when someone claims something).
   useEffect(() => setOrder(categories.map((c) => c.id)), [categories]);
+
+  const isOpen = editing !== null;
+  useEffect(() => onEditing?.(isOpen), [isOpen, onEditing]);
 
   const claimsBySlot = new Map<string, Claim[]>();
   for (const c of claims) claimsBySlot.set(c.slotId, [...(claimsBySlot.get(c.slotId) ?? []), c]);
@@ -62,24 +76,24 @@ export default function HostBoard({ sheetId, categories, claims }: Props) {
   async function save() {
     if (!editing) return;
     setBusy(true);
-    const res = await saveCategory(sheetId, editing.draft);
+    const res = await saveCategory(editing.draft);
     setBusy(false);
     if (res.error) return setError(res.error);
     startRefresh(() => {
       setEditing(null);
-      router.refresh();
+      if (!unsaved) router.refresh();
     });
   }
 
   // BandEditor asks for a second tap before calling this.
   async function remove(cat: DraftCategory) {
     setBusy(true);
-    const res = await deleteCategory(sheetId, cat.id);
+    const res = await deleteCategory(cat.id);
     setBusy(false);
     if (res.error) return setError(res.error);
     startRefresh(() => {
       setEditing(null);
-      router.refresh();
+      if (!unsaved) router.refresh();
     });
   }
 
@@ -90,9 +104,9 @@ export default function HostBoard({ sheetId, categories, claims }: Props) {
     const next = [...order];
     [next[i], next[j]] = [next[j], next[i]];
     setOrder(next); // optimistic
-    const res = await reorderCategories(sheetId, next);
+    const res = await reorderCategories(next);
     if (res.error) setError(res.error);
-    router.refresh();
+    if (!unsaved) router.refresh();
   }
 
   const newBand = editing?.isNew ? editing : null;
@@ -162,7 +176,7 @@ function BandView({ cat, claimsBySlot, onEdit }: { cat: Category; claimsBySlot: 
     <>
       <div className="flex items-center gap-2.5 pb-2">
         <Sticker name={cat.sticker} size={36} className="-ml-0.5" />
-        <h2 className="flex-1 font-display text-[31px] leading-tight">{cat.name}</h2>
+        <h2 className="min-w-0 flex-1 font-display text-[31px] leading-tight wrap-anywhere">{cat.name}</h2>
         {/* Pencil: always visible on touch screens (no hover there); appears on hover/focus with a mouse. */}
         <button
           type="button"
@@ -186,8 +200,8 @@ function BandView({ cat, claimsBySlot, onEdit }: { cat: Category; claimsBySlot: 
           return (
             <li key={slot.id} className="flex min-h-14 items-center gap-3 border-t border-cat-hair py-2.5">
               <div className="min-w-0 flex-1">
-                <p className={`text-[16px] leading-snug ${open > 0 ? "" : "text-cat-muted"}`}>{slot.name}</p>
-                {sub && <p className="text-[13px] leading-snug text-cat-muted">{sub}</p>}
+                <p className={`text-[16px] leading-snug wrap-anywhere ${open > 0 ? "" : "text-cat-muted"}`}>{slot.name}</p>
+                {sub && <p className="text-[13px] leading-snug wrap-anywhere text-cat-muted">{sub}</p>}
               </div>
               {open > 0 ? (
                 <span className="shrink-0 text-[13px] text-cat-muted">{open} open</span>
@@ -281,91 +295,95 @@ function BandEditor({
         onSave();
       }}
     >
-      <div className="flex items-center gap-1.5 pb-3">
-        <button
-          type="button"
-          onClick={() => setStyling(true)}
-          className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/45"
-          aria-label={`Change sticker and color for ${d.name || "category"}`}
-          title="Change sticker and color"
-        >
-          <Sticker name={isSticker(d.sticker) ? d.sticker : "plate"} size={32} />
-        </button>
-        <input
-          id={`cat-${d.id}`}
-          className="h-11 w-0 min-w-0 flex-1 rounded-xl bg-white/45 px-3 font-display text-[25px] outline-none placeholder:text-cat-muted focus:bg-white/75"
-          value={d.name}
-          onChange={(e) => {
-            const name = e.target.value;
-            onChange({ ...d, name, sticker: d.sticker === "plate" ? (guessSticker(name) ?? "plate") : d.sticker });
-          }}
-          onKeyDown={(e) => {
-            // Enter moves on to the items instead of saving the band.
-            if (e.key !== "Enter") return;
-            e.preventDefault();
-            if (d.slots[0]) document.getElementById(`slot-${d.slots[0].id}`)?.focus();
-            else addSlot();
-          }}
-          placeholder="Category name"
-          maxLength={40}
-          aria-label="Category name"
-          enterKeyHint="next"
-        />
-        {onMove && (
-          <>
-            <IconButton label="Move up" onClick={() => onMove(-1)} disabled={!canMoveUp}>
-              <ChevronUpIcon />
-            </IconButton>
-            <IconButton label="Move down" onClick={() => onMove(1)} disabled={!canMoveDown}>
-              <ChevronDownIcon />
-            </IconButton>
-          </>
-        )}
-      </div>
-
-      <ul>
-        {d.slots.map((slot) => (
-          <li key={slot.id} className="flex items-center gap-1 border-t border-cat-hair py-1.5">
-            <div className="flex w-0 min-w-0 flex-1 flex-col">
-              <input
-                id={`slot-${slot.id}`}
-                className={`-ml-2.5 w-full rounded-xl bg-transparent px-2.5 text-[16px] outline-none placeholder:text-cat-muted focus:bg-white/70 ${
-                  claimCount(slot.id) > 0 ? "h-8 pt-1" : "h-11"
-                }`}
-                value={slot.name}
-                onChange={(e) => setSlot(slot.id, { name: e.target.value })}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addSlot();
-                  }
-                }}
-                placeholder="Item, e.g. a salad"
-                maxLength={80}
-                aria-label="Item name"
-                enterKeyHint="next"
-              />
-              {claimCount(slot.id) > 0 && (
-                <span className="pb-1 text-[12px] text-cat-muted" aria-live="polite">
-                  {armed === `slot-${slot.id}`
-                    ? `Tap × again to remove it and ${claimCount(slot.id)} claim${claimCount(slot.id) === 1 ? "" : "s"}`
-                    : `${claimCount(slot.id)} claimed`}
-                </span>
-              )}
-            </div>
-            <Stepper value={slot.quantity} onChange={(q) => setSlot(slot.id, { quantity: q })} />
-            <IconButton label={`Remove ${slot.name || "item"}`} onClick={() => removeSlot(slot.id)}>
-              <CloseIcon size={17} />
-            </IconButton>
-          </li>
-        ))}
-        <li className="border-t border-cat-hair">
-          <button type="button" onClick={addSlot} className="flex h-12 items-center gap-1.5 text-[14px]">
-            <PlusIcon size={16} />
-            Add an item
+      {/* Locked while saving: the editor closes when it's done, so anything typed now would be lost. */}
+      <fieldset disabled={saving} className="min-w-0">
+        <div className="flex items-center gap-1.5 pb-3">
+          <button
+            type="button"
+            onClick={() => setStyling(true)}
+            className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/45"
+            aria-label={`Change sticker and color for ${d.name || "category"}`}
+            title="Change sticker and color"
+          >
+            <Sticker name={isSticker(d.sticker) ? d.sticker : "plate"} size={32} />
           </button>
-        </li>
-      </ul>
+          <input
+            id={`cat-${d.id}`}
+            className="h-11 w-0 min-w-0 flex-1 rounded-xl bg-white/45 px-3 font-display text-[25px] outline-none placeholder:text-cat-muted focus:bg-white/75"
+            value={d.name}
+            onChange={(e) => {
+              const name = e.target.value;
+              onChange({ ...d, name, sticker: d.sticker === "plate" ? (guessSticker(name) ?? "plate") : d.sticker });
+            }}
+            onKeyDown={(e) => {
+              // Enter moves on to the items instead of saving the band.
+              if (e.key !== "Enter") return;
+              e.preventDefault();
+              if (d.slots[0]) document.getElementById(`slot-${d.slots[0].id}`)?.focus();
+              else addSlot();
+            }}
+            placeholder="Category name"
+            maxLength={40}
+            aria-label="Category name"
+            enterKeyHint="next"
+          />
+          {onMove && (
+            <>
+              <IconButton label="Move up" onClick={() => onMove(-1)} disabled={!canMoveUp}>
+                <ChevronUpIcon />
+              </IconButton>
+              <IconButton label="Move down" onClick={() => onMove(1)} disabled={!canMoveDown}>
+                <ChevronDownIcon />
+              </IconButton>
+            </>
+          )}
+        </div>
+
+        <ul>
+          {d.slots.map((slot) => (
+            <li key={slot.id} className="flex items-center gap-1 border-t border-cat-hair py-1.5">
+              <div className="flex w-0 min-w-0 flex-1 flex-col">
+                <input
+                  id={`slot-${slot.id}`}
+                  className={`-ml-2.5 w-full rounded-xl bg-transparent px-2.5 text-[16px] outline-none placeholder:text-cat-muted focus:bg-white/70 ${
+                    claimCount(slot.id) > 0 ? "h-8 pt-1" : "h-11"
+                  }`}
+                  value={slot.name}
+                  onChange={(e) => setSlot(slot.id, { name: e.target.value })}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addSlot();
+                    }
+                  }}
+                  placeholder="Item, e.g. a salad"
+                  maxLength={80}
+                  aria-label="Item name"
+                  enterKeyHint="next"
+                />
+                {claimCount(slot.id) > 0 && (
+                  <span className="pb-1 text-[12px] text-cat-muted" aria-live="polite">
+                    {armed === `slot-${slot.id}`
+                      ? `Tap × again to remove it and ${claimCount(slot.id)} claim${claimCount(slot.id) === 1 ? "" : "s"}`
+                      : `${claimCount(slot.id)} claimed`}
+                  </span>
+                )}
+              </div>
+              <Stepper value={slot.quantity} onChange={(q) => setSlot(slot.id, { quantity: q })} />
+              <IconButton label={`Remove ${slot.name || "item"}`} onClick={() => removeSlot(slot.id)}>
+                <CloseIcon size={17} />
+              </IconButton>
+            </li>
+          ))}
+          <li className="border-t border-cat-hair">
+            <button type="button" onClick={addSlot} className="flex h-12 items-center gap-1.5 text-[14px]">
+              <PlusIcon size={16} />
+              Add an item
+            </button>
+          </li>
+        </ul>
+
+      </fieldset>
 
       {error && <p className="mt-2 border-l-2 border-cat-ink pl-3 text-[14px]">{error}</p>}
 

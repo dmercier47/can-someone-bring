@@ -35,6 +35,8 @@ export default async function Dashboard() {
             <PlusIcon size={18} />
             Plan a party
           </Link>
+          {/* The sign-in email can open in a different browser, where a party that isn't saved yet doesn't exist. */}
+          <p className="mt-5 text-[14px] text-muted">Already made a list? Open the browser you started in and tap Save again.</p>
         </div>
       ) : (
         <>

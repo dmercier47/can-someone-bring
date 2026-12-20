@@ -1,4 +1,6 @@
+import type { CleanCategory } from "./party-input";
 import type { StickerKey } from "./stickers";
+import { uuid } from "./uuid";
 
 export type TemplateSlot = { name: string; quantity?: number; note?: string; sticker?: StickerKey };
 export type TemplateCategory = { name: string; sticker: StickerKey; slots: TemplateSlot[] };
@@ -28,8 +30,8 @@ export const TEMPLATES: Template[] = [
     sticker: "plate",
     title: "Dinner party",
     categories: [
-      { name: "Starters", sticker: "cheese", slots: [{ name: "Cheese or charcuterie", sticker: "cheese" }, { name: "A dip and crackers", sticker: "pretzel" }] },
-      { name: "Sides", sticker: "salad", slots: [{ name: "A salad", sticker: "salad" }, { name: "A veggie side", sticker: "broccoli" }, { name: "Bread", sticker: "baguette" }] },
+      { name: "Starters", sticker: "cheese", slots: [{ name: "The good cheese", sticker: "cheese" }, { name: "Tinned fish and crackers", sticker: "tin" }] },
+      { name: "Sides", sticker: "salad", slots: [{ name: "A big salad", sticker: "salad" }, { name: "Bread and good butter", sticker: "baguette" }] },
       { name: "Desserts", sticker: "cake", slots: [{ name: "Dessert", quantity: 2, sticker: "cake" }] },
       { name: "Drinks", sticker: "wine", slots: [{ name: "A bottle of wine", quantity: 3, sticker: "wine" }, { name: "Something non-alcoholic", sticker: "juice" }] },
     ],
@@ -74,4 +76,14 @@ export const TEMPLATES: Template[] = [
 
 export function getTemplate(key: string) {
   return TEMPLATES.find((t) => t.key === key);
+}
+
+/** A template's list, ready to edit or save. */
+export function templateCategories(t: Template): CleanCategory[] {
+  return t.categories.map((c) => ({
+    id: uuid(),
+    name: c.name,
+    sticker: c.sticker,
+    slots: c.slots.map((s) => ({ id: uuid(), name: s.name, quantity: s.quantity ?? 1, note: s.note, sticker: s.sticker })),
+  }));
 }

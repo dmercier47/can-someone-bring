@@ -65,7 +65,7 @@ export type StickerKey = keyof typeof STICKERS;
 export const STICKER_KEYS = Object.keys(STICKERS) as StickerKey[];
 
 export function isSticker(key: unknown): key is StickerKey {
-  return typeof key === "string" && key in STICKERS;
+  return typeof key === "string" && Object.hasOwn(STICKERS, key);
 }
 
 export function stickerUrl(key: StickerKey) {

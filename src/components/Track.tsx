@@ -9,7 +9,7 @@ import { Analytics, type BeforeSendEvent } from "@vercel/analytics/react";
  * names. Never add it to a real party page: /s/<slug> is a private link, and /s/<slug>/me carries
  * guests' secret edit codes.
  */
-const STEPS = ["/", "/s/demo", "/login", "/login/host", "/new", "/party-created"] as const;
+const STEPS = ["/", "/s/demo", "/login", "/login/host", "/new", "/new/list", "/party-created"] as const;
 export type Step = (typeof STEPS)[number];
 
 /** Last check before anything leaves the browser: known steps only, and never a query string. */

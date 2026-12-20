@@ -34,9 +34,9 @@ Everything about the product should serve that flow: the host's job is fast setu
 ## v1 scope
 
 ### Host
-- Sign in with email magic link.
+- Plan first, sign in to save: pick a party type, edit the list, then confirm an email with a code to save it and get the link.
 - **Create sheet**: title, date/time, location (optional), note from host (optional), Partiful URL (optional).
-- **Start from a template**: Start from scratch (default), Dinner party, Park hang, House party, Pregame. Templates list only what a guest would happily bring (about 10 spots or fewer). Seasonal ones (e.g. Friendsgiving) can come back in season.
+- **Start from a template**: Dinner party (default), Start from scratch, Park hang, House party, Pregame. Templates list only what a guest would happily bring (about 10 spots or fewer). Seasonal ones (e.g. Friendsgiving) can come back in season.
 - **Edit items**: categories (e.g. Mains, Sides, Desserts, Drinks, Supplies, Help) containing slots. A slot has a name, optional quantity ("Sides ×4" = 4 claimable spots), optional note.
 - Toggle "guests can add their own items" (default on).
 - **Share**: short link (`/s/k3x9ab`) with one "Copy sign-up link" button and nothing else (no visible URL, no how-to). One option only, so there's nothing to decode.
@@ -95,7 +95,9 @@ claims       id, slot_id, guest_name, guest_email, detail, dietary_note,
 | `/`                   | All   | Landing: what it is, "Start a sheet" |
 | `/login`              | Host  | Magic link sign-in |
 | `/dashboard`          | Host  | List of sheets |
-| `/new`                | Host  | Pick template → create sheet |
+| `/new`                | All   | Pick template and details. Signed in: creates the sheet |
+| `/new/list`           | All   | Edit the list before signing in (kept in the browser) |
+| `/new/finish`         | Host  | Right after sign-in: saves that list |
 | (inline on `/sheets/[id]`) | Host | ✏️ on a card edits it; ⋯ menu → party details, view as guest, delete |
 | `/sheets/[id]`        | Host  | Live board + share tools |
 | `/s/[slug]`           | Guest | Public signup page |

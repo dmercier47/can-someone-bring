@@ -18,7 +18,7 @@ export async function confirmSignIn(form: FormData) {
   const typeRaw = String(form.get("type") ?? "");
   const code = String(form.get("code") ?? "");
   const cookieStore = await cookies();
-  const next = safeNext(String(form.get("next") ?? "") || cookieStore.get(NEXT_COOKIE)?.value);
+  const next = safeNext(form.get("next") || cookieStore.get(NEXT_COOKIE)?.value);
 
   const supabase = await supabaseServer();
   let ok = false;
@@ -29,5 +29,6 @@ export async function confirmSignIn(form: FormData) {
   }
 
   cookieStore.delete(NEXT_COOKIE);
-  redirect(ok ? next : "/login?error=link");
+  // Keep where they were headed, so a used-up link doesn't strand an unsaved party.
+  redirect(ok ? next : `/login?error=link&next=${encodeURIComponent(next)}`);
 }

@@ -30,10 +30,10 @@ export function Wordmark({ href = "/" }: { href?: string }) {
   );
 }
 
-export function HostNav({ right }: { right?: React.ReactNode }) {
+export function HostNav({ right, href = "/dashboard" }: { right?: React.ReactNode; href?: string }) {
   return (
     <nav className="flex h-11 items-center justify-between">
-      <Wordmark href="/dashboard" />
+      <Wordmark href={href} />
       {right}
     </nav>
   );

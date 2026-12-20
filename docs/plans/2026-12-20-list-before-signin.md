@@ -1,6 +1,6 @@
 # See your list before signing in
 
-Status: waiting for approval. Two pull requests, in this order.
+Status: PR 1 shipped. PR 2 built. Changes made during review are at the end.
 
 ## Goal
 
@@ -40,11 +40,11 @@ The alternative is saving it on our server before sign-in. That would survive sw
 Ships first, so there are some "before" numbers.
 
 - Add `@vercel/analytics`, and turn on Web Analytics for the project (an account setting; needs Devin's OK).
-- **Allow-list, not block-list.** Only these are ever sent, with the query string removed: `/`, `/s/demo`, `/new`, `/new/list`, `/new/finish`, `/login`. Sign-in on the way to a party is recorded as `/login/host`. Landing on a newly created party is recorded as `/party-created`, without its id.
+- **Allow-list, not block-list.** Only these are ever sent, with the query string removed: `/`, `/s/demo`, `/new`, `/new/list`, `/login`. Sign-in on the way to a party is recorded as `/login/host`. Landing on a newly created party is recorded as `/party-created`, without its id.
 - Everything else is dropped. Real party addresses (`/s/<slug>`) are private links, and `/s/<slug>/me` carries guests' secret edit codes. The script isn't loaded on those pages at all.
 - Page views only. Custom events may need a paid Vercel plan (not confirmed), and each step here has its own address, so page views are enough.
 
-Files: `package.json`, new `src/components/Track.tsx`, the six pages above, `src/app/sheets/[id]/page.tsx` (only when `new=1`).
+Files: `package.json`, new `src/components/Track.tsx`, the pages above, `src/app/sheets/[id]/page.tsx` (only when `new=1`).
 
 **Success measure:** `/party-created` visitors divided by `/new` or `/login/host` visitors, before and after. Traffic is small, so read it as a direction, not proof.
 
@@ -61,7 +61,7 @@ Files: `package.json`, new `src/components/Track.tsx`, the six pages above, `src
 - `src/app/new/actions.ts`: split out one shared create function. Today's form and the new finish step both use it.
 - `docs/ROADMAP.md`, `SPEC.md`: update the host flow.
 
-**Database:** no migration.
+**Database:** one new function, `create_party` (see the end).
 
 ## Security notes
 
@@ -94,3 +94,13 @@ Google or Apple sign-in, saving drafts across devices, sharing before saving, ch
 - `scripts/qa-webkit.py` on the new pages.
 
 **Phone check before merging:** on the Vercel preview, on a real iPhone, go through the whole flow with the code autofilled from Mail, then once by tapping the link in the email.
+
+## Changed during review
+
+- **Saving is all or nothing.** Migration `0008_create_party.sql` adds a function that saves the party, categories and items together. Three separate requests could leave an empty party that a retry mistook for a finished one.
+- **Edits after a save that went through, but whose reply was lost,** are no longer dropped. The host is told the party is already saved and can open it or save the changes as a new party.
+- **The browser remembers what it just saved,** so swiping back goes to the party, and an old tab can't bring the draft back.
+- **"Start over"** clears a draft, and changing the party type asks before replacing an edited list.
+- **Saving needs the host's own recent tap.** Opened any other way, the saving step shows which email is signed in and asks first, so a crafted sign-in link can't quietly save someone's party to another account. The check on where sign-in sends people now rejects addresses like `/\\evil.com`.
+- **Email link opened in another browser** lands on the dashboard, which now says where the list is.
+- `/new/finish` isn't counted in analytics; `/party-created` covers it.
