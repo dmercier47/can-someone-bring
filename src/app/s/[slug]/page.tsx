@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getSheetBySlug } from "@/lib/sheets";
 import SignupBoard from "@/components/SignupBoard";
 import Track from "@/components/Track";
+import { askSentence, pickAsks } from "@/lib/asks";
 import { shortDate, whenPhrase } from "@/lib/dates";
 import { DEMO_SLUG } from "@/lib/demo";
 import { ui, Wordmark } from "@/components/ui";
@@ -16,13 +17,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const sheet = await getSheetBySlug(slug);
   if (!sheet) return { title: "Can Someone Bring" };
   const when = whenPhrase(sheet.startsAt, sheet.timeZone);
+  const ask = askSentence(pickAsks(sheet.categories, sheet.claims));
+  const party = `${sheet.hostName}'s hosting ${sheet.title}`;
+  // The preview image (opengraph-image.tsx) carries the full sentence; apps that skip it still get the words.
   return {
     title: `${sheet.title} · Can Someone Bring`,
-    description: `${sheet.hostName}'s hosting ${sheet.title} ${when}. Claim something to bring!`,
-    openGraph: {
-      title: `Can someone bring something to ${sheet.title}?`,
-      description: `${when} · Tap to claim a dish.`,
-    },
+    description: `${party} ${when}. ${ask}`,
+    openGraph: { title: `${party} ${when}`, description: ask, siteName: "Can Someone Bring", type: "website" },
+    twitter: { card: "summary_large_image" },
   };
 }
 
