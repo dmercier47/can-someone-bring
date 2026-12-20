@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { currentUser } from "@/lib/supabase/server";
 import { HostNav, ui } from "@/components/ui";
+import Track from "@/components/Track";
 import NewSheetForm from "./NewSheetForm";
 
 export const metadata = { title: "New party · Can Someone Bring" };
@@ -11,6 +12,7 @@ export default async function NewSheetPage() {
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pt-4 pb-16">
+      <Track step="/new" />
       <HostNav
         right={
           <Link href="/dashboard" className="h-11 px-2 text-[14px] leading-[44px] text-muted">

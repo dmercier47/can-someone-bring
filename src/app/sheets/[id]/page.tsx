@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getHostSheet } from "@/lib/sheets";
 import { shortDateTime, toLocalInput } from "@/lib/dates";
 import { HostNav, ui } from "@/components/ui";
+import Track from "@/components/Track";
 import ShareTools from "./ShareTools";
 import { ArrowLeftIcon } from "@/components/icons";
 import HostBoard from "./HostBoard";
@@ -35,6 +36,7 @@ export default async function HostSheetPage({ params, searchParams }: Props) {
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pt-4 pb-16">
+      {isNew && <Track step="/party-created" />}
       <HostNav
         right={
           <PartyMenu

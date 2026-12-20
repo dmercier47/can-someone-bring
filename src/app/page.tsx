@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { currentUser } from "@/lib/supabase/server";
 import { ui, Wordmark } from "@/components/ui";
+import Track from "@/components/Track";
 import type { CategoryColor } from "@/lib/types";
 import arrival from "@/images/arrival.jpg";
 
@@ -30,6 +31,7 @@ export default async function Home() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 pt-4 pb-12 lg:max-w-5xl">
+      <Track step="/" />
       <nav className="relative z-10 flex h-11 items-center justify-between">
         <Wordmark />
         <Link href={user ? "/dashboard" : "/login"} className="h-11 px-2 text-[14px] leading-[44px] text-ink">
