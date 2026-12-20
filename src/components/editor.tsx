@@ -106,7 +106,7 @@ export function Sheet({
         className="animate-sheet-up pb-safe relative max-h-[90dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-[24px] bg-bg px-5 pt-5 sm:rounded-[24px] sm:pb-6"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h3 className="font-display text-[26px] tracking-[-0.015em]">{title}</h3>
+          <h3 className="font-display text-[32px] leading-tight">{title}</h3>
           {action ?? (
             <button type="button" onClick={onClose} className="h-10 rounded-full bg-pill px-5 text-[14px] text-pill-ink">
               Done

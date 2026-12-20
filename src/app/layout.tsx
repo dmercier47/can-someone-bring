@@ -1,9 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Hedvig_Letters_Sans, Hedvig_Letters_Serif } from "next/font/google";
+import { Hedvig_Letters_Sans, Special_Gothic_Condensed_One } from "next/font/google";
 import "./globals.css";
 
 const text = Hedvig_Letters_Sans({ variable: "--font-text", subsets: ["latin"], weight: "400" });
-const display = Hedvig_Letters_Serif({ variable: "--font-display-face", subsets: ["latin"], axes: ["opsz"] });
+// Next has no fallback metrics for this font, so name narrow sans fallbacks (otherwise headlines flash in a serif).
+const display = Special_Gothic_Condensed_One({
+  variable: "--font-display-face",
+  subsets: ["latin"],
+  weight: "400",
+  adjustFontFallback: false,
+  fallback: ["Arial Narrow", "Helvetica Neue", "sans-serif"],
+});
 
 export const metadata: Metadata = {
   title: "Can Someone Bring",
@@ -16,7 +23,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   // Android Chrome: shrink the page when the keyboard opens (iOS is handled by useVisualViewport).
   interactiveWidget: "resizes-content",
-  themeColor: "#121011",
+  themeColor: "#101012",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

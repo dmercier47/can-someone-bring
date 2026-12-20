@@ -30,7 +30,7 @@ export default async function MePage({ params, searchParams }: Props) {
   return (
     <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pt-4">
       <nav className="flex h-11 items-center">
-        <span className="font-display text-[18px] tracking-[-0.01em]">
+        <span className="font-display text-[22px]">
           can someone bring<span className="text-accent">?</span>
         </span>
       </nav>

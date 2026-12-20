@@ -50,7 +50,7 @@ export default function NewSheetForm({ defaultName }: { defaultName: string }) {
   return (
     <form action={action} className="space-y-7">
       <fieldset>
-        <legend className="mb-3 font-display tracking-[-0.015em] text-[24px]">What kind of party?</legend>
+        <legend className="mb-3 font-display text-[31px] leading-tight">What kind of party?</legend>
         <div className="grid grid-cols-2 gap-2">
           {TEMPLATES.map((t, i) => {
             const active = t.key === templateKey;
@@ -68,7 +68,7 @@ export default function NewSheetForm({ defaultName }: { defaultName: string }) {
               >
                 <Sticker name={t.sticker} size={wide ? 32 : 40} />
                 <span className={wide ? "" : "mt-auto"}>
-                  <span className="block font-display text-[18px] leading-tight">{t.name}</span>
+                  <span className="block font-display text-[22px] leading-tight">{t.name}</span>
                   <span className="block text-[13px] leading-snug opacity-65">{t.blurb}</span>
                 </span>
               </button>
@@ -79,7 +79,7 @@ export default function NewSheetForm({ defaultName }: { defaultName: string }) {
       </fieldset>
 
       <fieldset className="space-y-4">
-        <legend className="mb-3 font-display tracking-[-0.015em] text-[24px]">The details</legend>
+        <legend className="mb-3 font-display text-[31px] leading-tight">The details</legend>
         <label className="block">
           <span className={ui.label}>Party name</span>
           <input

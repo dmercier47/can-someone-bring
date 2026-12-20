@@ -58,3 +58,11 @@ export function isValidTimeZone(tz: string) {
     return false;
   }
 }
+
+/** The demo party is always the coming Sunday at 7pm, so it never looks over. On a Sunday it's the next one. */
+export function demoStartsAt(timeZone: string, now = new Date()): string {
+  const [y, m, d] = toLocalInput(now.toISOString(), timeZone).slice(0, 10).split("-").map(Number);
+  const today = new Date(Date.UTC(y, m - 1, d));
+  today.setUTCDate(d + (7 - today.getUTCDay()));
+  return fromLocalInput(`${today.toISOString().slice(0, 10)}T19:00`, timeZone) ?? now.toISOString();
+}

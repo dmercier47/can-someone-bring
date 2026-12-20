@@ -27,7 +27,7 @@ export default function LoginForm({ next, linkError }: { next: string; linkError
   return (
     <div>
       <Sticker name="plate" size={64} />
-      <h1 className="mt-3 font-display tracking-[-0.015em] text-[36px] leading-[1.05]">Host a party</h1>
+      <h1 className="mt-3 font-display text-[46px] leading-[1.02]">Host a party</h1>
       <p className="mt-3 text-[17px] text-muted">
         Enter your email and we&apos;ll send you a sign-in code. No password to remember.
       </p>
@@ -94,7 +94,7 @@ function CodeStep({ email, next, onChangeEmail }: { email: string; next: string;
   return (
     <div>
       <Sticker name="party" size={64} />
-      <h1 className="mt-3 font-display tracking-[-0.015em] text-[36px] leading-[1.05]">Enter your code</h1>
+      <h1 className="mt-3 font-display text-[46px] leading-[1.02]">Enter your code</h1>
       <p className="mt-3 text-[17px] text-muted">
         We emailed a sign-in code to
         <b className="block break-words text-ink">{email}</b>

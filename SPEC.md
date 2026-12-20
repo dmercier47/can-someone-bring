@@ -24,9 +24,9 @@ Everything about the product should serve that flow: the host's job is fast setu
 
 Tasteful and refined, but approachable and friendly. Deliberately avoids common AI-generated-UI tells.
 
-- **After dark, dark only**: near-black page (`#121011`), cream ink (`#f4ede4`), cream pill buttons, one hot accent (`#ff4d6d`, the `?` in the wordmark; dark text on it). Every text color meets 4.5:1 contrast.
-- **Type**: Hedvig Letters Serif for display (headline sentence, category names, page titles, wordmark) and Hedvig Letters Sans for everything else. Single weights; hierarchy from size, face and color, never faux bold.
-- **Header as a sentence**: "Jules's hosting Sunday dinner at 7pm. Can someone bring tinned fish, natural wine or dessert?" Open items get a **neon marker underline in their category's color** (the signature detail) plus an inline sticker.
+- **After dark, dark only**: near-black page (`#101012`), cool white ink (`#f5f6f8`), chartreuse pill buttons (`#d7f25c`), white floating bars, one hot accent (`#ff4d6d`, the `?` in the wordmark; dark text on it). Every text color meets 4.5:1 contrast.
+- **Type**: "Club flyer": Special Gothic Condensed One for display (headline sentence, category names, page titles, wordmark) and Hedvig Letters Sans for everything else. No serif, no cream. Single weights; hierarchy from size, face and color, never faux bold.
+- **Header as a sentence**: "Jules's hosting Sunday dinner at 7pm. Can someone bring tinned fish, natural wine or dessert?" Open items get a **neon marker underline in their category's color** (the signature detail). No stickers in headlines; they belong on categories, templates and sheets.
 - **Big number**: "11 still needed" (sans) plus guest initials.
 - **Category bands**: full-width bright bands with dark text on phones (rounded 20px cards on wider screens), items separated by hairlines, every band open in one scroll. Default palette by position: chartreuse, pink, periwinkle, mint, tangerine; hosts may override per category.
 - **Stickers**: Microsoft Fluent 3D emoji (MIT), the only illustration. Everything else uses drawn line icons (`src/components/icons.tsx`).

@@ -33,7 +33,7 @@ export default async function GuestSheetPage({ params }: Props) {
   return (
     <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pt-4 pb-36">
       <nav className="flex h-11 items-center justify-between">
-        <span className="font-display text-[18px] tracking-[-0.01em]">
+        <span className="font-display text-[22px]">
           can someone bring<span className="text-accent">?</span>
         </span>
         {sheet.partifulUrl && (
@@ -51,7 +51,7 @@ export default async function GuestSheetPage({ params }: Props) {
       />
 
       <footer className="mt-14 text-center text-[12px] text-faint">
-        Made with <span className="font-display text-muted">can someone bring?</span>
+        Made with <span className="font-display text-[15px] text-muted">can someone bring?</span>
       </footer>
     </main>
   );
