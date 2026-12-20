@@ -33,7 +33,7 @@ For anything that sends email or SMS, takes input without sign-in, or changes gr
 ## Mobile traps (major)
 `confirm()`, `alert()` and `prompt()` (iOS can silently block them, so the button does nothing), and `scrollIntoView` inside a fixed overlay or bottom sheet (it scrolls the page behind). Flag these in any file the diff touches or any flow it changes, not just in changed lines.
 
-## Project rules (from CLAUDE.md)
+## Project rules (from CLAUDE.md and DESIGN.md)
 Hardcoded hex colors, bold font classes, emoji-as-icons, em dashes in copy, inputs under 16px, tap targets under 44px. Report these as minor. Add one line if new copy reads long or leaves something unclear (e.g. an optional field not marked "(optional)").
 
 ## Plan review (offer it)

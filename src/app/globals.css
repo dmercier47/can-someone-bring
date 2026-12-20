@@ -1,10 +1,7 @@
 @import "tailwindcss";
 
 /*
-  Visual identity: "Bands", After dark: near-black page, cool white ink, chartreuse actions, bright category tints as full-width bands,
-  hairline dividers instead of boxes-in-boxes, Special Gothic Condensed One (display) + Hedvig Letters Sans (text),
-  Fluent 3D stickers as the only illustration, drawn line icons (src/components/icons.tsx).
-  Radius scale: 12px (inputs, icon buttons), 20px (cards, sheets), pill only for actions.
+  Color values and global styles. When to use them: DESIGN.md.
   Use tokens via Tailwind: bg-bg, text-ink, text-faint, border-hair, bg-cat-yellow, bg-pill, etc.
 */
 :root {
